@@ -1,8 +1,17 @@
 import { memo } from "react";
 import { STATUS } from "../config/constants";
 
-// ჩატვირთვის, წარმატების და შეცდომის შეტყობინებები
-function Feedback({ status, message, filename }) {
+type Status = "idle" | "loading" | "success" | "error";
+
+// Component props
+interface FeedbackProps {
+    status: Status;
+    message: string;
+    filename: string;
+}
+
+/// Loading, success and error messages
+function Feedback({ status, message, filename }: FeedbackProps) {
     return (
         <div
             className={`feedback-region ${status !== STATUS.IDLE ? "feedback-region--visible" : ""}`}

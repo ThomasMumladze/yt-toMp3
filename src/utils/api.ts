@@ -1,13 +1,25 @@
 import { API_URL, MESSAGES } from "../config/constants";
 import { extractFilename } from "./filename";
 
-// კითხულობს შეცდომის ტექსტს სერვერის პასუხიდან (JSON ან ტექსტი)
-async function readError(response) {
+// Downloaded file and its name
+export interface Mp3File {
+    blob: Blob;
+    filename: string;
+}
+
+// Possible JSON error body from the server
+interface ErrorBody {
+    error?: string;
+    message?: string;
+}
+
+// Reads the error text from the server response (JSON or plain text)
+async function readError(response: Response): Promise<string> {
     const fallback = `სერვერის შეცდომა (${response.status})`;
     try {
         const text = (await response.text()).trim();
         if (response.headers.get("Content-Type")?.includes("application/json")) {
-            const data = JSON.parse(text);
+            const data: ErrorBody = JSON.parse(text);
             return data.error || data.message || fallback;
         }
         return text || fallback;
@@ -16,8 +28,8 @@ async function readError(response) {
     }
 }
 
-// სთხოვს სერვერს MP3-ს და აბრუნებს ფაილს სახელით
-export async function fetchMp3(videoUrl, signal) {
+// Requests the MP3 from the server and returns the file with its name
+export async function fetchMp3(videoUrl: string, signal?: AbortSignal): Promise<Mp3File> {
     const response = await fetch(`${API_URL}?url=${encodeURIComponent(videoUrl)}`, { signal });
     if (!response.ok) throw new Error(await readError(response));
 

@@ -1,23 +1,26 @@
-// სერვერის მისამართი
+// Server address
 export const API_URL = "http://localhost:3001/mp3";
 
-// სახელი, თუ სერვერმა ფაილის სახელი არ დააბრუნა
+// Fallback name if the server does not return a filename
 export const DEFAULT_FILENAME = "audio.mp3";
 
-// აპლიკაციის მდგომარეობები
-export const STATUS = Object.freeze({
+// Application states
+export const STATUS = {
     IDLE: "idle",
     LOADING: "loading",
     SUCCESS: "success",
     ERROR: "error",
-});
+} as const;
 
-// ყველა შეტყობინება ერთ ადგილას
-export const MESSAGES = Object.freeze({
+// "idle" | "loading" | "success" | "error"
+export type Status = (typeof STATUS)[keyof typeof STATUS];
+
+// All user-facing messages in one place
+export const MESSAGES = {
     emptyUrl: "გთხოვთ, შეიყვანოთ YouTube-ის ბმული.",
     emptyClipboard: "ბუფერი ცარიელია.",
     clipboardDenied: "ბუფერზე წვდომა ვერ მოხერხდა. ჩასვით ბმული ხელით.",
     emptyFile: "მიღებული ფაილი ცარიელია.",
     offline: "სერვერთან კავშირი ვერ მოხერხდა (node server.js ჩართულია?).",
     success: "ფაილი წარმატებით ჩამოიტვირთა!",
-});
+} as const;

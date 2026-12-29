@@ -1,5 +1,15 @@
-// ბმულის ველი და ღილაკები
-export default function ConverterForm({ url, isLoading, inputRef, onChange, onClear, onSubmit }) {
+import type { ComponentProps, RefObject } from "react";
+
+interface ConverterFormProps {
+    url: string;
+    isLoading: boolean;
+    inputRef: RefObject<HTMLInputElement | null>;
+    onChange: (value: string) => void;
+    onClear: () => void;
+    onSubmit: NonNullable<ComponentProps<"form">["onSubmit"]>;
+}
+
+export default function ConverterForm({ url, isLoading, inputRef, onChange, onClear, onSubmit }: ConverterFormProps) {
     return (
         <form className="converter-form" onSubmit={onSubmit} noValidate>
             <div className="input-group">

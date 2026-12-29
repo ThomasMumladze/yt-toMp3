@@ -1,32 +1,39 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { MESSAGES, STATUS } from "../config/constants";
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { MESSAGES, STATUS, type Status } from "../config/constants";
 import { fetchMp3 } from "../utils/api";
 import { saveBlob } from "../utils/download";
 
-const INITIAL = { status: STATUS.IDLE, message: "", filename: "" };
+// Shape of the converter state
+interface ConverterState {
+    status: Status;
+    message: string;
+    filename: string;
+}
 
-// კონვერტერის მთელი ლოგიკა
+const INITIAL: ConverterState = { status: STATUS.IDLE, message: "", filename: "" };
+
+// All converter logic
 export function useConverter() {
     const [url, setUrl] = useState("");
-    const [state, setState] = useState(INITIAL); // სტატუსი ერთ ობიექტში
-    const inputRef = useRef(null);
-    const requestRef = useRef(null); // მიმდინარე მოთხოვნა
+    const [state, setState] = useState<ConverterState>(INITIAL); // status in one object
+    const inputRef = useRef<HTMLInputElement>(null);
+    const requestRef = useRef<AbortController | null>(null); // current request
 
-    // კომპონენტის დახურვისას მოთხოვნას ვაუქმებთ
+    // Abort the request when the component unmounts
     useEffect(() => () => requestRef.current?.abort(), []);
 
-    const showError = useCallback((message) => {
+    const showError = useCallback((message: string) => {
         setState({ ...INITIAL, status: STATUS.ERROR, message });
         inputRef.current?.focus();
     }, []);
 
-    // აკრეფისას ძველი შეცდომა ქრება
-    const changeUrl = useCallback((value) => {
+    // Typing clears the previous error
+    const changeUrl = useCallback((value: string) => {
         setUrl(value);
         setState((prev) => (prev.status === STATUS.ERROR ? INITIAL : prev));
     }, []);
 
-    // ბმულის ჩასმა ბუფერიდან
+    // Paste the link from the clipboard
     const paste = useCallback(async () => {
         try {
             const text = (await navigator.clipboard.readText()).trim();
@@ -39,16 +46,16 @@ export function useConverter() {
         }
     }, [showError]);
 
-    // ველის გასუფთავება
+    // Clear the input
     const clear = useCallback(() => {
         setUrl("");
         setState(INITIAL);
         inputRef.current?.focus();
     }, []);
 
-    // ფორმის გაგზავნა და ფაილის ჩამოტვირთვა
+    // Submit the form and download the file
     const download = useCallback(
-        async (event) => {
+        async (event: SyntheticEvent) => {
             event.preventDefault();
             const videoUrl = url.trim();
             if (!videoUrl) return showError(MESSAGES.emptyUrl);
@@ -61,8 +68,9 @@ export function useConverter() {
                 saveBlob(blob, filename);
                 setState({ status: STATUS.SUCCESS, message: MESSAGES.success, filename });
             } catch (error) {
+                if (!(error instanceof Error)) return showError(String(error));
                 if (error.name === "AbortError") return;
-                // TypeError ნიშნავს, რომ სერვერამდე ვერ მივაღწიეთ
+                // TypeError means the server could not be reached
                 showError(error instanceof TypeError ? MESSAGES.offline : error.message);
             }
         },

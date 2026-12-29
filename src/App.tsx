@@ -5,9 +5,9 @@ import VinylDisc from "./components/VinylDisc";
 import { STATUS } from "./config/constants";
 import { useConverter } from "./hooks/useConverter";
 
-// მთავარი გვერდი: მხოლოდ აწყობს კომპონენტებს
+// Main page: only composes the components
 export default function App() {
-    const { url, status, message, filename, inputRef, changeUrl, paste, clear, download } = useConverter();
+    const { url, status, message, filename, inputRef, changeUrl, clear, download } = useConverter();
 
     return (
         <main className="app-shell">

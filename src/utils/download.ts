@@ -1,5 +1,5 @@
-// ინახავს Blob-ს ფაილად ბრაუზერში
-export function saveBlob(blob, filename) {
+// Saves a Blob as a file in the browser
+export function saveBlob(blob: Blob, filename: string): void {
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = objectUrl;
@@ -7,6 +7,6 @@ export function saveBlob(blob, filename) {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    // მეხსიერებას ვათავისუფლებთ მცირე დაყოვნებით, რომ გადმოწერა დაიწყოს
+    // Free the memory after a short delay so the download can start
     setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }

@@ -1,8 +1,16 @@
 import { memo } from "react";
 import { STATUS } from "../config/constants";
 
-// ფირფიტის ანიმაცია; memo აკრეფისას ზედმეტ რენდერს აჩერებს
-function VinylDisc({ status }) {
+// Possible application states
+type Status = "idle" | "loading" | "success" | "error";
+
+// Component props
+interface VinylDiscProps {
+    status: Status;
+}
+
+// Vinyl animation; memo prevents extra re-renders while typing
+function VinylDisc({ status }: VinylDiscProps) {
     const modifier =
         status === STATUS.LOADING ? "vinyl-wrapper--spinning" : status === STATUS.SUCCESS ? "vinyl-wrapper--success" : "";
 
