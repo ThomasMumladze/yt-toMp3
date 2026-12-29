@@ -259,12 +259,6 @@ body {
 }
 
 /* Buttons */
-.actions-row {
-    display: grid;
-    grid-template-columns: 1fr 1.6fr;
-    gap: 0.75rem;
-}
-
 .btn {
     height: 50px;
     padding: 0 1.25rem;
@@ -279,6 +273,7 @@ body {
         border-color 0.2s ease,
         transform 0.12s ease,
         opacity 0.2s ease;
+    width: 100%;
 }
 
 .btn:active:not(:disabled) {
